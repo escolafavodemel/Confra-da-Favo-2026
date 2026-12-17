@@ -24,9 +24,9 @@ small{display:block;margin:12px}
 <h2>Confraternização 2026</h2>
 <p>Escolha sua moldura!</p>
 <div>
-<button data-src="zap.png" class="active">WhatsApp</button>
-<button data-src="despojada.png">Despojada</button>
-<button data-src="elegante.png">Elegante</button>
+<button data-src="moldura02.png" class="active">WhatsApp</button>
+<button data-src="moldura01.png">Despojada</button>
+<button data-src="moldura03.png">Elegante</button>
 </div>
 <canvas id="c" width="1080" height="1440"></canvas>
 <div>
@@ -75,7 +75,7 @@ frame.onerror=()=>{
 status.textContent='A moldura ainda não foi adicionada.';
 draw();
 };
-frame.src='zap.png';
+frame.src='moldura02.png';
 
 document.querySelectorAll('[data-src]').forEach(b=>{
 b.onclick=()=>{
