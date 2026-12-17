@@ -24,9 +24,9 @@ small{display:block;margin:12px}
 <h2>Confraternização 2026</h2>
 <p>Escolha sua moldura!</p>
 <div>
-<button data-src="moldura%2002.png" class="active">WhatsApp</button>
-<button data-src="moldura%2001.png">Despojada</button>
-<button data-src="moldura%2003.png">Elegante</button>
+<button data-src="moldura 02.png" class="active">WhatsApp</button>
+<button data-src="moldura 01.png">Despojada</button>
+<button data-src="moldura 03.png">Elegante</button>
 </div>
 <canvas id="c" width="1080" height="1440"></canvas>
 <div>
@@ -42,7 +42,7 @@ small{display:block;margin:12px}
 <small>Arraste a foto para ajustar a posição.</small>
 <button id="save">Salvar foto</button>
 <button id="share">Compartilhar foto</button>
-<p id="status"></p>
+<p id="statusEl"></p>
 <small>@eeipfavodemelfeitoriasl</small>
 </main>
 <script>
@@ -50,7 +50,7 @@ const c=document.querySelector('#c');
 const ctx=c.getContext('2d');
 const frame=new Image();
 const z=document.querySelector('#zoom');
-const status=document.querySelector('#status');
+const statusEl=document.querySelector('#statusEl');
 let photo=null,x=0,y=0,drag=null;
 
 function draw(){
@@ -72,15 +72,15 @@ ctx.drawImage(frame,0,0,c.width,c.height);
 
 frame.onload=draw;
 frame.onerror=()=>{
-status.textContent='A moldura ainda não foi adicionada.';
+statusEl.textContent='A moldura ainda não foi adicionada.';
 draw();
 };
-frame.src='moldura%2002.png';
+frame.src='moldura 02.png';
 
 document.querySelectorAll('[data-src]').forEach(b=>{
 b.onclick=()=>{
 document.querySelectorAll('[data-src]').forEach(a=>a.classList.toggle('active',a===b));
-status.textContent='';
+statusEl.textContent='';
 frame.src=b.dataset.src;
 };
 });
@@ -99,7 +99,7 @@ draw();
 URL.revokeObjectURL(u);
 };
 im.onerror=()=>{
-status.textContent='Não foi possível abrir a foto.';
+statusEl.textContent='Não foi possível abrir a foto.';
 URL.revokeObjectURL(u);
 };
 im.src=u;
@@ -127,7 +127,7 @@ c.onpointerup=c.onpointercancel=()=>drag=null;
 
 function ready(){
 if(!photo||!frame.complete||!frame.naturalWidth){
-status.textContent='Escolha uma foto e aguarde a moldura.';
+statusEl.textContent='Escolha uma foto e aguarde a moldura.';
 return false;
 }
 return true;
@@ -153,11 +153,11 @@ if(navigator.canShare&&navigator.canShare({files:[f]})){
 await navigator.share({files:[f]});
 }else{
 download();
-status.textContent='Foto salva. Abra o Instagram para publicar.';
+statusEl.textContent='Foto salva. Abra o Instagram para publicar.';
 }
 }catch(e){
 if(e.name!=='AbortError')
-status.textContent='Use Salvar foto para compartilhar.';
+statusEl.textContent='Use Salvar foto para compartilhar.';
 }
 },'image/png');
 };
