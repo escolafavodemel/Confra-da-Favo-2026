@@ -1,1 +1,168 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotocabine Favo de Mel 2026</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff6d9;color:#392509;font:16px system-ui;text-align:center}
+main{max-width:540px;margin:auto;padding:16px}
+h1{font-size:26px;margin:8px}
+canvas{width:100%;max-width:420px;border-radius:12px;background:#e8dfc9;touch-action:none}
+button,.btn{display:inline-block;border:0;border-radius:12px;padding:12px 15px;margin:4px;background:#ffce35;color:#342100;font-weight:bold;cursor:pointer}
+button.active{background:#176e48;color:white}
+input[type=file]{display:none}
+input[type=range]{width:70%}
+small{display:block;margin:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>🐝 Fotocabine Favo de Mel</h1>
+<h2>Confraternização 2026</h2>
+<p>Escolha sua moldura!</p>
+<div>
+<button data-src="zap.png" class="active">WhatsApp</button>
+<button data-src="despojada.png">Despojada</button>
+<button data-src="elegante.png">Elegante</button>
+</div>
+<canvas id="c" width="1080" height="1440"></canvas>
+<div>
+<label class="btn">📷 Tirar foto
+<input id="camera" type="file" accept="image/*" capture="user">
+</label>
+<label class="btn">🖼️ Galeria
+<input id="gallery" type="file" accept="image/*">
+</label>
+</div>
+<p>Ajuste o zoom da foto</p>
+<input id="zoom" type="range" min="1" max="3" step=".01" value="1">
+<small>Arraste a foto para ajustar a posição.</small>
+<button id="save">Salvar foto</button>
+<button id="share">Compartilhar foto</button>
+<p id="status"></p>
+<small>@eeipfavodemelfeitoriasl</small>
+</main>
+<script>
+const c=document.querySelector('#c');
+const ctx=c.getContext('2d');
+const frame=new Image();
+const z=document.querySelector('#zoom');
+const status=document.querySelector('#status');
+let photo=null,x=0,y=0,drag=null;
+
+function draw(){
+ctx.fillStyle='#f0e8d5';
+ctx.fillRect(0,0,c.width,c.height);
+if(photo){
+let s=Math.max(c.width/photo.width,c.height/photo.height)*Number(z.value);
+let w=photo.width*s,h=photo.height*s;
+ctx.drawImage(photo,(c.width-w)/2+x,(c.height-h)/2+y,w,h);
+}else{
+ctx.fillStyle='#725d35';
+ctx.font='bold 42px system-ui';
+ctx.textAlign='center';
+ctx.fillText('Sua foto aqui',c.width/2,c.height/2);
+}
+if(frame.complete&&frame.naturalWidth)
+ctx.drawImage(frame,0,0,c.width,c.height);
+}
+
+frame.onload=draw;
+frame.onerror=()=>{
+status.textContent='A moldura ainda não foi adicionada.';
+draw();
+};
+frame.src='zap.png';
+
+document.querySelectorAll('[data-src]').forEach(b=>{
+b.onclick=()=>{
+document.querySelectorAll('[data-src]').forEach(a=>a.classList.toggle('active',a===b));
+status.textContent='';
+frame.src=b.dataset.src;
+};
+});
+
+for(const id of ['camera','gallery']){
+document.getElementById(id).onchange=e=>{
+const f=e.target.files[0];
+if(!f)return;
+const u=URL.createObjectURL(f);
+const im=new Image();
+im.onload=()=>{
+photo=im;
+x=y=0;
+z.value=1;
+draw();
+URL.revokeObjectURL(u);
+};
+im.onerror=()=>{
+status.textContent='Não foi possível abrir a foto.';
+URL.revokeObjectURL(u);
+};
+im.src=u;
+e.target.value='';
+};
+}
+
+z.oninput=draw;
+
+c.onpointerdown=e=>{
+drag=[e.clientX,e.clientY];
+c.setPointerCapture(e.pointerId);
+};
+
+c.onpointermove=e=>{
+if(!drag||!photo)return;
+let s=c.width/c.getBoundingClientRect().width;
+x+=(e.clientX-drag[0])*s;
+y+=(e.clientY-drag[1])*s;
+drag=[e.clientX,e.clientY];
+draw();
+};
+
+c.onpointerup=c.onpointercancel=()=>drag=null;
+
+function ready(){
+if(!photo||!frame.complete||!frame.naturalWidth){
+status.textContent='Escolha uma foto e aguarde a moldura.';
+return false;
+}
+return true;
+}
+
+function download(){
+const a=document.createElement('a');
+a.download='favo-de-mel-2026.png';
+a.href=c.toDataURL('image/png');
+a.click();
+}
+
+document.querySelector('#save').onclick=()=>{
+if(ready())download();
+};
+
+document.querySelector('#share').onclick=()=>{
+if(!ready())return;
+c.toBlob(async b=>{
+const f=new File([b],'favo-de-mel-2026.png',{type:'image/png'});
+try{
+if(navigator.canShare&&navigator.canShare({files:[f]})){
+await navigator.share({files:[f]});
+}else{
+download();
+status.textContent='Foto salva. Abra o Instagram para publicar.';
+}
+}catch(e){
+if(e.name!=='AbortError')
+status.textContent='Use Salvar foto para compartilhar.';
+}
+},'image/png');
+};
+draw();
+</script>
+</body>
+</html>
+
